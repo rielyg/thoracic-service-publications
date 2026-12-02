@@ -4,7 +4,7 @@
   if (new URLSearchParams(location.search).has("render")) return;
   const links = [
     ["index.html", "Home"],
-    ["constellation.html", "Constellation"],
+    // ["constellation.html", "Constellation"],  // hidden for now, page still works
     ["circos.html", "Co-authorship"],
     ["treemap.html", "Papers treemap"],
     ["archive.html", "Archive"],
