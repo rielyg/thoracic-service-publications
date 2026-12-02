@@ -20,14 +20,7 @@
 <body>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="tip"></div>
-<div id="legend">
-  Every paper by a doctor on the Thoracic Oncology Service, in OpenAlex. Each box is one paper, with area
-  proportional to its citations (or, in the <a href="treemap.html?by=count">one box per paper</a> version, all the same size). Papers are grouped by the service member who led them (first author if on the
-  service, otherwise last author, otherwise the earliest service member on the byline), so a paper shared by
-  several service members appears once. Within each doctor, shade runs from dark for older papers to light for
-  recent ones. Papers with no citations have no area. Hover for details, click to open a paper in OpenAlex.
-  <a href="index.html">Constellation</a> | <a href="circos.html">Co-authorship Circos plot</a>
-</div>
+<div id="legend"></div>
 <script src="vendor/d3.min.js"></script>
 <script>
 (async function () {
@@ -35,6 +28,19 @@
   const renderMode = q.has("render");
   // by=count: every paper the same size; default: area by citations
   const byCount = q.get("by") === "count";
+
+  // Description and a link to switch between the two versions
+  document.getElementById("legend").innerHTML = (byCount
+    ? `Every paper by a doctor on the Thoracic Oncology Service, in OpenAlex. Each box is one paper, and every box is
+       the same size, including papers with no citations. Within each doctor, papers run from newest (top left, light)
+       to oldest (bottom right, dark). <a href="treemap.html">Switch to boxes sized by citations</a>.`
+    : `Every paper by a doctor on the Thoracic Oncology Service, in OpenAlex. Each box is one paper, with area
+       proportional to its citations. Within each doctor, shade runs from dark for older papers to light for recent
+       ones. Papers with no citations have no area. <a href="treemap.html?by=count">Switch to one equal box per paper</a>.`) +
+    ` Papers are grouped by the service member who led them (first author if on the service, otherwise last author,
+    otherwise the earliest service member on the byline), so a paper shared by several service members appears once.
+    Hover for details, click to open a paper in OpenAlex.
+    <a href="index.html">Constellation</a> | <a href="circos.html">Co-authorship Circos plot</a>`;
   if (renderMode) document.body.classList.add("render");
 
   // Prefer every paper; fall back to the constellation's top papers per doctor
