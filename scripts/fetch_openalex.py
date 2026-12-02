@@ -188,6 +188,21 @@ def main():
         "pairs": pairs,
     }, separators=(",", ":")))
 
+    # Every work by any service doctor, for the all-papers treemap
+    all_rows = []
+    for wid, ms in members.items():
+        year, cites = info[wid]
+        ld = lead.get(wid)
+        ms = sorted(ms)
+        all_rows.append([wid, year, cites, ld if ld in ms else ms[0], ms])
+    all_rows.sort(key=lambda r: -r[2])
+    (OUT.parent / "all_works.json").write_text(json.dumps({
+        "snapshot_date": today,
+        "doctors": [d["name"] for d in doctors],
+        "fields": ["id", "year", "cites", "lead", "doctors"],
+        "works": all_rows,
+    }, separators=(",", ":")))
+
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     (SNAP_DIR / f"{today}.json").write_text(json.dumps(counts, separators=(",", ":")))
     print(f"{len(rows)} works ({shared} shared), {sum(r[3] for r in rows)} new citations since last snapshot")

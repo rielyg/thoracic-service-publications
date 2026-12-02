@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Papers Treemap</title>
+<style>
+  html, body { margin: 0; background: #ffffff; color: #222;
+    font-family: "Helvetica Neue", Arial, sans-serif; text-align: left; }
+  #wrap { width: 96vw; margin: 0 auto; }
+  canvas { width: 100%; display: block; }
+  #tip { position: fixed; pointer-events: none; background: #222; color: #fff;
+    padding: 6px 9px; border-radius: 4px; font-size: 13px; line-height: 1.4; display: none; max-width: 340px; }
+  #legend { width: 96vw; margin: 8px auto 32px; font-size: 13px; line-height: 1.6; }
+  #legend a { color: #1a5fb4; }
+  body.render #legend, body.render #tip { display: none; }
+  body.render #wrap { width: auto; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="tip"></div>
+<div id="legend">
+  Every paper by a doctor on the Thoracic Oncology Service, in OpenAlex. Each box is one paper, with area
+  proportional to its citations. Papers are grouped by the service member who led them (first author if on the
+  service, otherwise last author, otherwise the earliest service member on the byline), so a paper shared by
+  several service members appears once. Within each doctor, shade runs from dark for older papers to light for
+  recent ones. Papers with no citations have no area. Hover for details, click to open a paper in OpenAlex.
+  <a href="index.html">Constellation</a> | <a href="circos.html">Co-authorship Circos plot</a>
+</div>
+<script src="vendor/d3.min.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  const renderMode = q.has("render");
+  if (renderMode) document.body.classList.add("render");
+
+  // Prefer every paper; fall back to the constellation's top papers per doctor
+  let names, works, date, scope;
+  const all = await fetch("data/all_works.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (all) {
+    names = all.doctors; date = all.snapshot_date; scope = "all papers";
+    works = all.works.map(([id, year, cites, lead, members]) => ({ id, year, cites, lead, members }));
+  } else {
+    const d = await (await fetch("data/service.json", { cache: "no-store" })).json();
+    names = d.doctors.map((x) => x.name); date = d.snapshot_date;
+    scope = `preview: each doctor's ${d.top_n || 60} most cited papers only`;
+    works = d.works.map(([id, year, cites, , members, lead]) => ({ id, year, cites, lead: lead ?? members[0], members }));
+  }
+  const n = names.length;
+
+  // Alphabetical by last name, muted hues around the wheel (same as the Circos plot)
+  const alpha = d3.range(n).sort((a, b) => names[a].split(" ").pop().localeCompare(names[b].split(" ").pop()));
+  const hueOf = new Array(n);
+  alpha.forEach((i, k) => (hueOf[i] = (k * 360) / n));
+
+  const canvas = document.getElementById("c");
+  const W = renderMode ? +(q.get("size") || 3000) : Math.round(innerWidth * 0.96 * (devicePixelRatio || 1));
+  const H = Math.round(W * 2 / 3);
+  canvas.width = W; canvas.height = H;
+  if (renderMode) { canvas.style.width = W + "px"; canvas.style.height = H + "px"; }
+  const ctx = canvas.getContext("2d");
+  const S = Math.min(W, H);
+
+  const header = Math.round(H * 0.1), m = Math.round(S * 0.025);
+  const root = d3.hierarchy({
+    children: d3.range(n).map((i) => ({ doc: i, children: works.filter((w) => w.lead === i && w.cites > 0) })),
+  }).sum((d) => d.cites || 0).sort((a, b) => b.value - a.value);
+
+  d3.treemap()
+    .tile(d3.treemapSquarify.ratio(1))
+    .size([W - 2 * m, H - header - m])
+    .paddingOuter((d) => (d.depth === 1 ? 2 : 0))
+    .paddingInner((d) => (d.depth === 0 ? Math.max(3, S / 400) : Math.max(0.4, S / 4000)))(root);
+
+  const years = works.map((w) => w.year).filter(Boolean);
+  const y0 = d3.quantile(years.sort(d3.ascending), 0.02), y1 = d3.max(years);
+
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(m, header);
+
+  // Doctor regions
+  root.children.forEach((g) => {
+    ctx.fillStyle = d3.hsl(hueOf[g.data.doc], 0.35, 0.3).toString();
+    ctx.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0);
+  });
+  // Papers: shade by year within the doctor's hue
+  root.leaves().forEach((l) => {
+    const w = l.data, h = hueOf[w.lead];
+    const t = Math.max(0, Math.min(1, (w.year - y0) / Math.max(1, y1 - y0)));
+    ctx.fillStyle = d3.hsl(h, 0.5, 0.32 + 0.4 * t).toString();
+    ctx.fillRect(l.x0, l.y0, Math.max(0.5, l.x1 - l.x0), Math.max(0.5, l.y1 - l.y0));
+  });
+  // Doctor names where the region is big enough
+  root.children.forEach((g) => {
+    const gw = g.x1 - g.x0, gh = g.y1 - g.y0;
+    const fs = Math.min(S * 0.03, Math.max(S * 0.011, Math.sqrt(gw * gh) * 0.07));
+    ctx.font = `600 ${Math.round(fs)}px "Helvetica Neue", Arial, sans-serif`;
+    const name = names[g.data.doc];
+    const tw = ctx.measureText(name).width;
+    if (tw + fs > gw || fs * 1.8 > gh) return;
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.fillRect(g.x0 + 3, g.y0 + 3, tw + fs * 0.6, fs * 1.4);
+    ctx.fillStyle = "#222"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillText(name, g.x0 + 3 + fs * 0.3, g.y0 + 3 + fs * 0.72);
+  });
+  ctx.restore();
+
+  // Title and note
+  const total = works.length, cited = works.filter((w) => w.cites > 0).length;
+  const cites = d3.sum(works, (w) => w.cites);
+  ctx.fillStyle = "#222"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.font = `600 ${Math.round(S * 0.032)}px "Helvetica Neue", Arial, sans-serif`;
+  ctx.fillText("Papers of the Thoracic Oncology Service, sized by citations", m, m * 0.8);
+  ctx.font = `${Math.round(S * 0.019)}px "Helvetica Neue", Arial, sans-serif`;
+  ctx.fillStyle = "#555";
+  ctx.fillText(`${total.toLocaleString("en-US")} papers, ${cites.toLocaleString("en-US")} citations. Box area: citations. Grouped by the service member who led each paper.`, m, m * 0.8 + S * 0.045);
+  ctx.textAlign = "right";
+  ctx.fillText(`OpenAlex, ${date}` + (all ? "" : ` (${scope})`), W - m, m * 0.8 + S * 0.045);
+
+  window.__done = true;
+  if (renderMode) return;
+
+  const tip = document.getElementById("tip");
+  const leaves = root.leaves();
+  const find = (ev) => {
+    const b = canvas.getBoundingClientRect();
+    const x = (ev.clientX - b.left) * W / b.width - m, y = (ev.clientY - b.top) * H / b.height - header;
+    return leaves.find((l) => x >= l.x0 && x < l.x1 && y >= l.y0 && y < l.y1);
+  };
+  canvas.addEventListener("mousemove", (ev) => {
+    const l = find(ev);
+    if (!l) { tip.style.display = "none"; return; }
+    const w = l.data;
+    const others = w.members.filter((i) => i !== w.lead).map((i) => names[i]);
+    tip.innerHTML = `<b>${names[w.lead]}</b>${others.length ? " with " + others.join(", ") : ""}<br>${w.year} | ${w.cites.toLocaleString("en-US")} citations`;
+    tip.style.left = ev.clientX + 14 + "px"; tip.style.top = ev.clientY + 14 + "px"; tip.style.display = "block";
+  });
+  canvas.addEventListener("mouseleave", () => (tip.style.display = "none"));
+  canvas.addEventListener("click", (ev) => { const l = find(ev); if (l) window.open("https://openalex.org/" + l.data.id, "_blank"); });
+})();
+</script>
+</body>
+</html>

@@ -45,6 +45,9 @@ jobs:
       - name: Render Circos plot
         run: node scripts/render.mjs --size 2400 --page circos.html --prefix circos-
 
+      - name: Render treemap
+        run: node scripts/render.mjs --size 3000 --page treemap.html --prefix treemap-
+
       - name: Commit data and image
         run: |
           git config user.name "constellation-bot"
