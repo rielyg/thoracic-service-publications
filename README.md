@@ -29,7 +29,7 @@ The image carries no names. The interactive constellation page shows names, cita
 
 ## Images
 
-Each week the workflow renders the four views (`constellation`, `circos`, `treemap`, `treemap-count`) with `scripts/render.mjs`. For each view, `site/images/VIEW/` holds `DATE.jpg` (compressed, kept for the archive), `DATE-thumb.jpg` (archive grid), `latest.png` (full quality, newest week) and `latest-thumb.jpg` (landing page). `site/images/index.json` lists the dates available for each view.
+Each week the workflow renders the four views (`constellation`, `circos`, `treemap`, `treemap-count`) with `scripts/render.mjs`. For each view, `site/images/VIEW/` holds `DATE.jpg` (compressed JPEG, about 0.5 MB) and `DATE-thumb.jpg` (640 px, used on the landing page and in the archive). `site/images/index.json` lists the dates available for each view. Images are stored as JPEG to keep the repository small, since every weekly image stays in git history.
 
 ## Roster
 
@@ -50,7 +50,7 @@ site/                  published to GitHub Pages
   vendor/              d3, seedrandom
   data/service.json    current data (top papers, co-authorship matrix)
   data/all_works.json  every paper, for the treemap
-  images/VIEW/         weekly JPEGs, thumbnails, latest.png
+  images/VIEW/         weekly JPEGs and thumbnails
   images/index.json    dates available for each view
 data/snapshots/        one citation-count snapshot per run
 scripts/

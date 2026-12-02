@@ -54,13 +54,18 @@ const views = [
 ];
 document.getElementById("cards").innerHTML = views.map((v) =>
   `<a class="card" href="${v.href}"><div class="thumb${v.dark ? " dark" : ""}">` +
-  `<img src="images/${v.img}/latest-thumb.jpg" alt="${v.title}, latest week" loading="lazy"></div>` +
+  `<img data-view="${v.img}" alt="${v.title}, latest week"></div>` +
   `<div class="body"><h2>${v.title}</h2><p>${v.text}</p></div></a>`).join("");
 
 (async function () {
   const fmt = (n) => n.toLocaleString("en-US");
   const get = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [svc, all] = await Promise.all([get("data/service.json"), get("data/all_works.json")]);
+  const [svc, all, idx] = await Promise.all([get("data/service.json"), get("data/all_works.json"), get("images/index.json")]);
+  // Newest thumbnail for each view
+  document.querySelectorAll("img[data-view]").forEach((img) => {
+    const dates = (idx && idx[img.dataset.view]) || [];
+    if (dates.length) img.src = `images/${img.dataset.view}/${dates[dates.length - 1]}-thumb.jpg`;
+  });
   if (!svc) return;
   const stats = [[fmt(svc.doctors.length), "doctors"]];
   if (all) {

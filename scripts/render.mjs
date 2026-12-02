@@ -2,10 +2,8 @@
 // Usage: node scripts/render.mjs --view constellation [--size 2400] [--page constellation.html] [--query by=count]
 //
 // For each view it writes, under site/images/<view>/:
-//   DATE.jpg         this week's image, compressed, kept for the archive
-//   latest.png       full-quality copy of the newest image
-//   DATE-thumb.jpg   small preview for the archive grid
-//   latest-thumb.jpg small preview for the landing page
+//   DATE.jpg         this week's image, compressed
+//   DATE-thumb.jpg   small preview for the landing page and archive grid
 // and records DATE under <view> in site/images/index.json.
 // Simulated data (service.json with "simulated": true) goes to site/images/demo/ only.
 // Set CHROME_PATH to use an installed Chrome instead of Playwright's Chromium.
@@ -57,7 +55,7 @@ if (demo) {
 } else {
   const dir = path.join(imgDir, view);
   fs.mkdirSync(dir, { recursive: true });
-  const png = await canvas.screenshot({ path: path.join(dir, "latest.png") });
+  const png = await canvas.screenshot();
   await canvas.screenshot({ path: path.join(dir, `${date}.jpg`), type: "jpeg", quality });
 
   // Thumbnail: draw the PNG at thumbnail width in a blank page and capture it
@@ -66,7 +64,6 @@ if (demo) {
     src="data:image/png;base64,${png.toString("base64")}"></body>`);
   await thumb.waitForFunction(() => document.getElementById("t").complete);
   await thumb.locator("#t").screenshot({ path: path.join(dir, `${date}-thumb.jpg`), type: "jpeg", quality: 85 });
-  fs.copyFileSync(path.join(dir, `${date}-thumb.jpg`), path.join(dir, "latest-thumb.jpg"));
 
   // Record the date for this view in the archive index
   const idxPath = path.join(imgDir, "index.json");
