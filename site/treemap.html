@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Service Papers Treemap</title>
+<title>Papers treemap | Thoracic Oncology Service Publications</title>
 <style>
   html, body { margin: 0; background: #ffffff; color: #222;
     font-family: "Helvetica Neue", Arial, sans-serif; text-align: left; }
@@ -18,6 +18,7 @@
 </style>
 </head>
 <body>
+<script src="nav.js"></script>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="tip"></div>
 <div id="legend"></div>
@@ -39,8 +40,7 @@
        ones. Papers with no citations have no area. <a href="treemap.html?by=count">Switch to one equal box per paper</a>.`) +
     ` Papers are grouped by the service member who led them (first author if on the service, otherwise last author,
     otherwise the earliest service member on the byline), so a paper shared by several service members appears once.
-    Hover for details, click to open a paper in OpenAlex.
-    <a href="index.html">Constellation</a> | <a href="circos.html">Co-authorship Circos plot</a>`;
+    Hover for details, click to open a paper in OpenAlex.`;
   if (renderMode) document.body.classList.add("render");
 
   // Prefer every paper; fall back to the constellation's top papers per doctor

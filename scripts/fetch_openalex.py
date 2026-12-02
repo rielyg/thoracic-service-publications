@@ -38,7 +38,7 @@ SNAP_DIR = ROOT / "data" / "snapshots"
 
 
 def get(url, params):
-    headers = {"User-Agent": "service-constellation"}
+    headers = {"User-Agent": "thoracic-service-publications"}
     key = os.environ.get("OPENALEX_API_KEY", "").strip()
     if key:
         headers["Authorization"] = f"Bearer {key}"

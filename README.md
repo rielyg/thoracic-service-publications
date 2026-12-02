@@ -1,8 +1,13 @@
-# Service Constellation
+# Thoracic Oncology Service Publications
 
-Generative art from the publication and citation record of the Thoracic Oncology Service at Memorial Sloan Kettering. Each week a GitHub Action pulls every doctor's works from OpenAlex, draws a new image, adds it to the gallery, and publishes the site to GitHub Pages.
+Figures drawn from the publication and citation record of the Thoracic Oncology Service at Memorial Sloan Kettering. Each week a GitHub Action pulls every doctor's works from OpenAlex, renders four views, adds them to the archive, and publishes the site to GitHub Pages at https://rielyg.github.io/thoracic-service-publications/.
 
-## How the image encodes the data
+The site has a landing page (`index.html`) with a card for each view, a shared navigation bar (`nav.js`), and an archive of every past week (`archive.html`, filterable by view).
+
+## Constellation
+
+`site/constellation.html` draws the service as generative art.
+
 
 - Each doctor is a spiral cluster. Cluster size scales with the citations of the papers shown.
 - Each point is one of that doctor's most cited papers (60 per doctor by default). Point size scales with citations.
@@ -12,15 +17,19 @@ Generative art from the publication and citation record of the Thoracic Oncology
 - Rays mark papers that gained citations since the last weekly run, one ray per new citation. This layer starts after the second real run.
 - Randomness: where each doctor sits is seeded by the roster, so it changes only when the roster changes. The whole sky rotates 7 degrees each week, and paper positions along the arms, the curve of each bridge and the background dust are seeded by the snapshot date. Any past image can be regenerated exactly.
 
-The image carries no names. The interactive page shows names, citation counts and shared papers on hover.
+The image carries no names. The interactive constellation page shows names, citation counts and shared papers on hover.
 
 ## Co-authorship Circos plot
 
-`site/circos.html` draws a plain chord diagram of co-authorship among the same doctors, rendered each week to `site/images/circos-DATE.png` and `circos-latest.png`. Each segment is one doctor, with length equal to their total co-authorships with other service members. Ribbon width is the number of papers a pair wrote together, counted across all of each doctor's OpenAlex works (the `pairs` matrix in `service.json`).
+`site/circos.html` draws a plain chord diagram of co-authorship among the same doctors. Each segment is one doctor, with length equal to their total co-authorships with other service members. Ribbon width is the number of papers a pair wrote together, counted across all of each doctor's OpenAlex works (the `pairs` matrix in `service.json`).
 
 ## All-papers treemap
 
-`site/treemap.html` draws every paper by a service member in one rectangle, one box per paper with area proportional to citations, grouped by the service member who led it. Shade runs from dark (older) to light (recent) within each doctor's color. Add `?by=count` to give every paper the same size, sorted newest first; the workflow renders this version to `treemap-count-DATE.png`. It reads `site/data/all_works.json`, written by the fetch, and is rendered each week to `site/images/treemap-DATE.png` and `treemap-latest.png`.
+`site/treemap.html` draws every paper by a service member in one rectangle, one box per paper with area proportional to citations, grouped by the service member who led it. Shade runs from dark (older) to light (recent) within each doctor's color. Add `?by=count` to give every paper the same size, sorted newest first. It reads `site/data/all_works.json`, written by the fetch.
+
+## Images
+
+Each week the workflow renders the four views (`constellation`, `circos`, `treemap`, `treemap-count`) with `scripts/render.mjs`. For each view, `site/images/VIEW/` holds `DATE.jpg` (compressed, kept for the archive), `DATE-thumb.jpg` (archive grid), `latest.png` (full quality, newest week) and `latest-thumb.jpg` (landing page). `site/images/index.json` lists the dates available for each view.
 
 ## Roster
 
@@ -31,12 +40,18 @@ The image carries no names. The interactive page shows names, citation counts an
 ```
 roster.json            doctors and OpenAlex author IDs
 site/                  published to GitHub Pages
-  index.html           interactive page
-  gallery.html         all past weeks
+  index.html           landing page
+  constellation.html   interactive constellation
+  circos.html          co-authorship chord diagram
+  treemap.html         all-papers treemap (?by=count for equal boxes)
+  archive.html         all past weeks, every view
+  nav.js               shared navigation bar
   constellation.js     drawing code, shared by the page and the renderer
   vendor/              d3, seedrandom
-  data/service.json    current data
-  images/              weekly PNGs, latest.png, index.json
+  data/service.json    current data (top papers, co-authorship matrix)
+  data/all_works.json  every paper, for the treemap
+  images/VIEW/         weekly JPEGs, thumbnails, latest.png
+  images/index.json    dates available for each view
 data/snapshots/        one citation-count snapshot per run
 scripts/
   fetch_openalex.py    OpenAlex -> site/data/service.json
@@ -50,8 +65,8 @@ scripts/
 ```
 python scripts/fetch_openalex.py        # or: python scripts/make_demo_data.py
 npm install --no-save playwright && npx playwright install chromium
-node scripts/render.mjs --size 2400
+node scripts/render.mjs --view constellation --size 2400   # also: circos, treemap, treemap-count
 python -m http.server -d site 8000      # then open http://localhost:8000
 ```
 
-Add `?seed=anything` to the page URL to see other random arrangements of the same week.
+Add `?seed=anything` to the constellation page URL to see other random arrangements of the same week.
