@@ -6,10 +6,14 @@
     ["index.html", "Home"],
     // ["constellation.html", "Constellation"],  // hidden for now, page still works
     ["circos.html", "Co-authorship"],
-    ["treemap.html", "Papers treemap"],
+    ["treemap.html", "Papers by citations"],
+    ["treemap.html?by=count", "Papers by count"],
     ["archive.html", "Archive"],
+    ["methods.html", "Methods"],
   ];
-  const here = location.pathname.split("/").pop() || "index.html";
+  // Current page, including ?by=count so the two treemap links are told apart
+  const by = new URLSearchParams(location.search).get("by");
+  const here = (location.pathname.split("/").pop() || "index.html") + (by === "count" ? "?by=count" : "");
   const style = document.createElement("style");
   style.textContent = `
     #sitenav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 12px 24px;

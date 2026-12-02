@@ -2,7 +2,7 @@
 
 Figures drawn from the publication and citation record of the Thoracic Oncology Service at Memorial Sloan Kettering. Each week a GitHub Action pulls every doctor's works from OpenAlex, renders four views, adds them to the archive, and publishes the site to GitHub Pages at https://rielyg.github.io/thoracic-service-publications/.
 
-The site has a landing page (`index.html`) with a card for each view, a shared navigation bar (`nav.js`), and an archive of every past week (`archive.html`, filterable by view).
+The site has a landing page (`index.html`) with a card for each view, a shared navigation bar (`nav.js`), an archive of every past week (`archive.html`, filterable by view), and a methods page (`methods.html`) that lists the service members with their OpenAlex profiles and describes retrieval, filters and counting rules. The member table reads `service.json`, so it follows `roster.json` automatically.
 
 ## Constellation
 
@@ -45,6 +45,7 @@ site/                  published to GitHub Pages
   circos.html          co-authorship chord diagram
   treemap.html         all-papers treemap (?by=count for equal boxes)
   archive.html         all past weeks, every view
+  methods.html         service members, data source, counting rules
   nav.js               shared navigation bar
   constellation.js     drawing code, shared by the page and the renderer
   vendor/              d3, seedrandom

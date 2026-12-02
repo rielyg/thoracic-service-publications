@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods | Thoracic Oncology Service Publications</title>
+<style>
+  html, body { margin: 0; background: #160e22; color: #f4f1ff;
+    font-family: "Helvetica Neue", Arial, sans-serif; text-align: left; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px 56px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0 0 10px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 36px 0 10px; padding-top: 4px; border-top: 1px solid #3a2d52; padding-top: 22px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 22px 0 6px; }
+  p, li { font-size: 15px; line-height: 1.65; color: #d6d0e6; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  a { color: #9fd8ff; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13px; background: #22182f; padding: 1px 5px;
+    border-radius: 3px; color: #f4f1ff; word-break: break-all; }
+  .lead { font-size: 16px; color: #e6e1f2; }
+  #toc { font-size: 14px; color: #b9b0d0; margin: 0 0 8px; }
+  #toc a { margin-right: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 6px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #3a2d52; vertical-align: top; }
+  th { color: #b9b0d0; font-weight: 600; font-size: 13px; }
+  td { color: #e6e1f2; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.note { color: #b9b0d0; font-size: 13px; }
+  tfoot td { font-weight: 600; border-bottom: none; }
+  .small { font-size: 13px; color: #b9b0d0; }
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <h1>Methods</h1>
+  <p class="lead">How the publication record behind these figures is assembled, counted and drawn.</p>
+  <p id="toc">
+    <a href="#members">Service members</a>
+    <a href="#source">Data source</a>
+    <a href="#retrieval">Retrieval and filters</a>
+    <a href="#counting">Counting rules</a>
+    <a href="#views">Views</a>
+    <a href="#limits">Limitations</a>
+    <a href="#updates">Updates and corrections</a>
+  </p>
+
+  <h2 id="members">Service members</h2>
+  <p id="members-intro">The site covers the physicians of the Thoracic Oncology Service at Memorial Sloan Kettering Cancer Center
+    listed below. Each is linked to the OpenAlex author profile or profiles used to collect their work.</p>
+  <table id="roster">
+    <thead><tr><th>Name</th><th>OpenAlex profile</th><th class="num">Papers</th><th class="num">Citations</th>
+      <th class="num">Papers led</th><th class="num">First year</th><th>Adjustments</th></tr></thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+  </table>
+  <p class="small">Papers and citations are career totals for each person, so a paper written by two members counts toward both rows.
+    The service total counts each paper once. Papers led uses the lead-author rule described under Counting rules.
+    First year is the third-earliest publication year on the profile, which is less affected by a stray misattributed early paper
+    than the earliest year.</p>
+
+  <h2 id="source">Data source</h2>
+  <p>All publication and citation data come from <a href="https://openalex.org">OpenAlex</a>, an open index of scholarly works,
+    authors and institutions maintained by the nonprofit OurResearch. OpenAlex data are released under CC0.
+    The reference for OpenAlex is: Priem J, Piwowar H, Orr R. OpenAlex: a fully-open index of scholarly works, authors, venues,
+    institutions, and concepts. arXiv 2022. <a href="https://arxiv.org/abs/2205.01833">arXiv:2205.01833</a>.</p>
+  <p>Citation counts are the OpenAlex <code>cited_by_count</code> for each work on the day of retrieval. OpenAlex counts citations
+    from works it indexes, so totals usually differ from Web of Science, Scopus and Google Scholar.</p>
+
+  <h2 id="retrieval">Retrieval and filters</h2>
+  <p>No keyword or topic search terms are used. Works are retrieved by OpenAlex author identifier, so each member's full
+    publication record is collected regardless of subject or affiliation at the time of publication. For each member, the
+    OpenAlex <code>/works</code> endpoint is queried with this filter, paging through all results:</p>
+  <p><code>authorships.author.id:&lt;author IDs&gt;,is_retracted:false</code></p>
+  <p id="example"></p>
+  <p>Retrieved works are then filtered:</p>
+  <ul>
+    <li>Retracted works are excluded.</li>
+    <li>Works of type erratum, paratext (for example journal front matter), retraction notice and peer review are excluded.
+      Articles, reviews, letters, editorials, preprints, book chapters and other types are kept.</li>
+    <li>Works whose primary topic in OpenAlex falls outside the Life Sciences and Health Sciences domains are excluded.
+      This removes most papers that OpenAlex has wrongly merged into a profile from an unrelated person with the same name.
+      Works without a topic classification are kept.</li>
+    <li>For profiles that still hold another person's papers, specific works are excluded by OpenAlex work ID, or works before a
+      given year are dropped. These adjustments are listed in the table above.</li>
+  </ul>
+  <p>When OpenAlex splits one person's work across more than one author profile, all of the profiles are combined.</p>
+
+  <h2 id="counting">Counting rules</h2>
+  <ul>
+    <li>A paper is counted once for the service, even when several members are authors.</li>
+    <li>Each paper is assigned to one lead member: the first author if that person is on the service, otherwise the last author
+      if on the service, otherwise the member listed earliest on the byline. The treemaps group papers by this lead member.</li>
+    <li>Co-authorship between two members is the number of papers on which both appear as authors, counted across each member's
+      full record.</li>
+    <li>New citations this week are the increase in citation counts since the previous weekly snapshot, counted over each member's
+      <span id="topn">60</span> most cited papers. Counts can occasionally fall when OpenAlex revises its citation links,
+      and decreases are not subtracted.</li>
+    <li>Papers are included regardless of the author's institution at the time, so totals cover whole careers and include work
+      done before joining Memorial Sloan Kettering.</li>
+  </ul>
+
+  <h2 id="views">Views</h2>
+  <h3><a href="circos.html">Co-authorship</a></h3>
+  <p>A chord diagram with one segment per member. Segment length is that member's total co-authorships with other members, and
+    ribbon width is the number of papers each pair has written together.</p>
+  <h3><a href="treemap.html">Papers by citations</a></h3>
+  <p>Every paper as one box, with area proportional to citations, grouped by lead member. Shade runs from dark for older papers
+    to light for recent ones. Papers with no citations have no area in this version.</p>
+  <h3><a href="treemap.html?by=count">Papers by count</a></h3>
+  <p>The same grouping with one equal box per paper, sorted newest first, so each member's area reflects the number of papers
+    they led rather than their citations.</p>
+
+  <h2 id="limits">Limitations</h2>
+  <ul>
+    <li>OpenAlex author disambiguation is automated. Some profiles miss papers that belong to the person, and some contain papers
+      by others with similar names. The filters above reduce but do not remove these errors.</li>
+    <li>Conference abstracts, editorials and commentaries are counted as papers when OpenAlex indexes them, so paper counts are
+      higher than counts of original research articles alone.</li>
+    <li>Citation counts depend on OpenAlex coverage and lag behind publication. Recent papers are undercounted.</li>
+    <li>The roster reflects current service members and is updated by hand. Former members are not included.</li>
+    <li>Citation totals are not normalized for career length, field or author position, and are not a measure of the quality of
+      any individual paper.</li>
+  </ul>
+
+  <h2 id="updates">Updates and corrections</h2>
+  <p>The data are refreshed every Monday by an automated job, and each week's images are kept in the <a href="archive.html">archive</a>.
+    <span id="updated"></span></p>
+  <p>The most reliable fix for a missing or misattributed paper is for the author to claim their OpenAlex profile and correct it at
+    <a href="https://openalex.org">openalex.org</a>, which changes the source data used here. Changes to the roster, combined
+    profiles or excluded works are made in the site's
+    <a href="https://github.com/rielyg/thoracic-service-publications">source code repository</a>, which also holds the
+    retrieval and drawing code.</p>
+</main>
+<script>
+(async function () {
+  const fmt = (n) => n.toLocaleString("en-US");
+  const get = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [svc, all] = await Promise.all([get("data/service.json"), get("data/all_works.json")]);
+  if (!svc) return;
+  if (svc.top_n) document.getElementById("topn").textContent = svc.top_n;
+  const d = new Date(svc.snapshot_date + "T12:00:00");
+  document.getElementById("updated").textContent =
+    `The current data were retrieved on ${d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}.`;
+
+  const led = svc.doctors.map(() => 0);
+  if (all) all.works.forEach((w) => { led[w[3]] += 1; });
+  const surname = (n) => n.split(" ").slice(-1)[0];
+  const order = svc.doctors.map((doc, i) => i).sort((a, b) => surname(svc.doctors[a].name).localeCompare(surname(svc.doctors[b].name)));
+
+  const rows = order.map((i) => {
+    const doc = svc.doctors[i];
+    const ids = doc.openalex_ids || [];
+    const links = ids.map((id) => `<a href="https://openalex.org/authors/${id}">${id}</a>`).join("<br>");
+    const notes = [];
+    if (ids.length > 1) notes.push(`${ids.length} OpenAlex profiles combined`);
+    if (doc.excluded) notes.push(`${doc.excluded} works by a different author excluded`);
+    if (doc.since) notes.push(`Works before ${doc.since} excluded (a different author)`);
+    return `<tr><td>${doc.name}</td><td>${links}</td><td class="num">${fmt(doc.works)}</td>` +
+      `<td class="num">${fmt(doc.cites)}</td><td class="num">${all ? fmt(led[i]) : ""}</td>` +
+      `<td class="num">${doc.start}</td><td class="note">${notes.join(". ")}</td></tr>`;
+  });
+  document.querySelector("#roster tbody").innerHTML = rows.join("");
+  if (all) {
+    const cites = all.works.reduce((s, w) => s + w[2], 0);
+    document.querySelector("#roster tfoot").innerHTML =
+      `<tr><td>Service (${svc.doctors.length} members)</td><td></td><td class="num">${fmt(all.works.length)}</td>` +
+      `<td class="num">${fmt(cites)}</td><td class="num">${fmt(all.works.length)}</td><td></td><td></td></tr>`;
+  }
+
+  const ex = svc.doctors.find((x) => (x.openalex_ids || []).length > 1) || svc.doctors[0];
+  if (ex && ex.openalex_ids) {
+    const url = `https://api.openalex.org/works?filter=authorships.author.id:${ex.openalex_ids.join("|")},is_retracted:false`;
+    document.getElementById("example").innerHTML =
+      `For example, the query for ${ex.name} is <a href="${url}"><code>${url}</code></a>. ` +
+      `Several profile IDs are joined with a vertical bar.`;
+  }
+})();
+</script>
+</body>
+</html>

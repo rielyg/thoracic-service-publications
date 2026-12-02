@@ -138,12 +138,18 @@ def main():
         # Third-earliest year: resists one or two stray early papers from a
         # mis-merged profile without pulling prolific careers toward the present
         start = years[min(2, len(years) - 1)] if years else today[:4]
-        doctors.append({
+        entry = {
             "name": d["name"],
             "start": int(start),
             "works": len(ids),
             "cites": sum(info[x][1] for x in ids),
-        })
+            "openalex_ids": d["ids"],   # shown on the methods page
+        }
+        if d.get("since"):
+            entry["since"] = d["since"]
+        if d.get("exclude"):
+            entry["excluded"] = len(d["exclude"])
+        doctors.append(entry)
         print(f"{d['name']}: {len(ids)} works")
 
     included = []
