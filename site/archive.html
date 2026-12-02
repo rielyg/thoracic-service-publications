@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive | Thoracic Oncology Service Publications</title>
+<style>
+  html, body { margin: 0; background: #160e22; color: #f4f1ff;
+    font-family: "Helvetica Neue", Arial, sans-serif; text-align: left; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+  p.note { font-size: 14px; line-height: 1.6; color: #d6d0e6; margin: 0 0 18px; }
+  a { color: #9fd8ff; }
+  #filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  #filter button { background: #22182f; color: #d6d0e6; border: 1px solid #3a2d52; border-radius: 4px;
+    padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  #filter button.on { background: #f4f1ff; color: #160e22; border-color: #f4f1ff; }
+  h2 { font-size: 17px; font-weight: 600; margin: 28px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  .frame { aspect-ratio: 3 / 2; background: #fff; border-radius: 4px; overflow: hidden; }
+  .frame.dark { background: #160e22; }
+  .frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  figcaption { font-size: 13px; margin-top: 5px; color: #d6d0e6; }
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <h1>Archive</h1>
+  <p class="note">Every weekly image, newest first. Click an image for the full-size version.</p>
+  <div id="filter"></div>
+  <div id="weeks"></div>
+</main>
+<script>
+const views = [
+  ["constellation", "Constellation", true],
+  ["circos", "Co-authorship", false],
+  ["treemap", "Papers by citations", false],
+  ["treemap-count", "Papers by count", false],
+];
+let show = new URLSearchParams(location.search).get("view") || "all";
+
+fetch("images/index.json", { cache: "no-store" }).then((r) => r.json()).then((idx) => {
+  if (Array.isArray(idx)) idx = { constellation: idx };
+  const filter = document.getElementById("filter");
+  const draw = () => {
+    filter.innerHTML = [["all", "All views"], ...views].map(([k, label]) =>
+      `<button data-k="${k}" class="${k === show ? "on" : ""}">${label}</button>`).join("");
+    const shown = views.filter(([k]) => show === "all" || show === k);
+    const dates = [...new Set(shown.flatMap(([k]) => idx[k] || []))].sort().reverse();
+    document.getElementById("weeks").innerHTML = dates.map((d) => {
+      const label = new Date(d + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+      const figs = shown.filter(([k]) => (idx[k] || []).includes(d)).map(([k, name, dark]) =>
+        `<figure><a href="images/${k}/${d}.jpg"><div class="frame${dark ? " dark" : ""}">` +
+        `<img src="images/${k}/${d}-thumb.jpg" loading="lazy" alt="${name}, ${label}"></div></a>` +
+        `<figcaption>${name}</figcaption></figure>`).join("");
+      return `<h2>${label}</h2><div class="grid">${figs}</div>`;
+    }).join("");
+  };
+  filter.addEventListener("click", (ev) => {
+    const k = ev.target.dataset && ev.target.dataset.k;
+    if (!k) return;
+    show = k;
+    history.replaceState(null, "", k === "all" ? "archive.html" : `archive.html?view=${k}`);
+    draw();
+  });
+  draw();
+});
+</script>
+</body>
+</html>
