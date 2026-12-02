@@ -31,7 +31,8 @@ const port = server.address().port;
 const data = JSON.parse(fs.readFileSync(path.join(siteDir, "data/service.json"), "utf8"));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: size, height: size } });
-const query = `render=1&size=${size}`;
+const extra = val("--query", "");
+const query = `render=1&size=${size}` + (extra ? `&${extra}` : "");
 await page.goto(`http://localhost:${port}/${pageName}?${query}`);
 await page.waitForFunction(() => window.__done === true, null, { timeout: 120000 });
 

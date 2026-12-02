@@ -20,7 +20,7 @@ The image carries no names. The interactive page shows names, citation counts an
 
 ## All-papers treemap
 
-`site/treemap.html` draws every paper by a service member in one rectangle, one box per paper with area proportional to citations, grouped by the service member who led it. Shade runs from dark (older) to light (recent) within each doctor's color. It reads `site/data/all_works.json`, written by the fetch, and is rendered each week to `site/images/treemap-DATE.png` and `treemap-latest.png`.
+`site/treemap.html` draws every paper by a service member in one rectangle, one box per paper with area proportional to citations, grouped by the service member who led it. Shade runs from dark (older) to light (recent) within each doctor's color. Add `?by=count` to give every paper the same size, sorted newest first; the workflow renders this version to `treemap-count-DATE.png`. It reads `site/data/all_works.json`, written by the fetch, and is rendered each week to `site/images/treemap-DATE.png` and `treemap-latest.png`.
 
 ## Roster
 

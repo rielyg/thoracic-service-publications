@@ -22,7 +22,7 @@
 <div id="tip"></div>
 <div id="legend">
   Every paper by a doctor on the Thoracic Oncology Service, in OpenAlex. Each box is one paper, with area
-  proportional to its citations. Papers are grouped by the service member who led them (first author if on the
+  proportional to its citations (or, in the <a href="treemap.html?by=count">one box per paper</a> version, all the same size). Papers are grouped by the service member who led them (first author if on the
   service, otherwise last author, otherwise the earliest service member on the byline), so a paper shared by
   several service members appears once. Within each doctor, shade runs from dark for older papers to light for
   recent ones. Papers with no citations have no area. Hover for details, click to open a paper in OpenAlex.
@@ -33,6 +33,8 @@
 (async function () {
   const q = new URLSearchParams(location.search);
   const renderMode = q.has("render");
+  // by=count: every paper the same size; default: area by citations
+  const byCount = q.get("by") === "count";
   if (renderMode) document.body.classList.add("render");
 
   // Prefer every paper; fall back to the constellation's top papers per doctor
@@ -64,8 +66,10 @@
 
   const header = Math.round(H * 0.1), m = Math.round(S * 0.025);
   const root = d3.hierarchy({
-    children: d3.range(n).map((i) => ({ doc: i, children: works.filter((w) => w.lead === i && w.cites > 0) })),
-  }).sum((d) => d.cites || 0).sort((a, b) => b.value - a.value);
+    children: d3.range(n).map((i) => ({ doc: i, children: works.filter((w) => w.lead === i && (byCount || w.cites > 0)) })),
+  }).sum((d) => (d.children ? 0 : byCount ? 1 : d.cites || 0))
+    // Doctors largest first; within a doctor, by citations, or newest first when all boxes are equal
+    .sort((a, b) => (a.depth === 1 || !byCount ? b.value - a.value : b.data.year - a.data.year));
 
   d3.treemap()
     .tile(d3.treemapSquarify.ratio(1))
@@ -111,10 +115,12 @@
   const cites = d3.sum(works, (w) => w.cites);
   ctx.fillStyle = "#222"; ctx.textAlign = "left"; ctx.textBaseline = "top";
   ctx.font = `600 ${Math.round(S * 0.032)}px "Helvetica Neue", Arial, sans-serif`;
-  ctx.fillText("Papers of the Thoracic Oncology Service, sized by citations", m, m * 0.8);
+  ctx.fillText(byCount ? "Papers of the Thoracic Oncology Service, one box per paper" : "Papers of the Thoracic Oncology Service, sized by citations", m, m * 0.8);
   ctx.font = `${Math.round(S * 0.019)}px "Helvetica Neue", Arial, sans-serif`;
   ctx.fillStyle = "#555";
-  ctx.fillText(`${total.toLocaleString("en-US")} papers, ${cites.toLocaleString("en-US")} citations. Box area: citations. Grouped by the service member who led each paper.`, m, m * 0.8 + S * 0.045);
+  ctx.fillText(byCount
+    ? `${total.toLocaleString("en-US")} papers. Grouped by the service member who led each paper, newest first. Light: recent, dark: older.`
+    : `${total.toLocaleString("en-US")} papers, ${cites.toLocaleString("en-US")} citations. Box area: citations. Grouped by the service member who led each paper.`, m, m * 0.8 + S * 0.045);
   ctx.textAlign = "right";
   ctx.fillText(`OpenAlex, ${date}` + (all ? "" : ` (${scope})`), W - m, m * 0.8 + S * 0.045);
 
